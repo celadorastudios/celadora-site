@@ -84,7 +84,7 @@ export function checkPage(html, sizeOf, css = '', readAsset = null) {
   const steps = html.match(/<li class="step">[\s\S]*?<\/li>/g) || [];
   if (steps.length !== 4 || !steps.every((li) => /<img /.test(li))) fail.push('how to play needs four steps, each with a real picture');
   const text = visibleText(html);
-  if (html.includes('—')) fail.push('em dash in the page');
+  if (html.includes('\u2014')) fail.push('em dash in the page');
   for (const w of FORBIDDEN) {
     const re = new RegExp(`(^|[^a-z-])${w.replace('-', '\\-')}([^a-z-]|$)`, 'i');
     if (re.test(text)) fail.push(`forbidden word "${w}" in the visible text`);
@@ -137,7 +137,7 @@ export function checkPage(html, sizeOf, css = '', readAsset = null) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (!fs.existsSync(PAGE)) { console.log('spaceycat: no spaceycat/index.html, nothing to check'); process.exit(0); }
+  if (!fs.existsSync(PAGE)) { console.error(`spaceycat: ${PAGE} is missing (check SPACEYCAT_SITE_DIR)`); process.exit(1); }
   const html = fs.readFileSync(PAGE, 'utf8');
   const sizeOf = (rel) => { const f = path.join(DIR, rel); return fs.existsSync(f) ? fs.statSync(f).size : null; };
   const cssFile = path.join(DIR, 'assets', 'spaceycat.css');
@@ -146,7 +146,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   // the other Spacey Cat pages: raster only, no trackers, the shared stylesheet
   for (const page of ['privacy.html', 'terms.html', 'support.html', 'licensing.html']) {
     const f = path.join(DIR, page);
-    if (!fs.existsSync(f)) continue;
+    if (!fs.existsSync(f)) { fail.push(`${page} is missing`); continue; }
     const src = fs.readFileSync(f, 'utf8');
     if (/<svg|\.svg\b|image\/svg/i.test(src)) fail.push(`${page}: SVG (raster images only)`);
     if (/analytics\.js|cloudflareinsights|posthog/i.test(src)) fail.push(`${page}: a tracker is referenced`);
@@ -154,14 +154,36 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (!/href="assets\/spaceycat\.css/.test(src)) fail.push(`${page}: does not use the shared assets/spaceycat.css`);
   }
   for (const f of fs.readdirSync(path.join(DIR, 'assets'))) if (/\.svg$/i.test(f)) fail.push(`assets/${f}: SVG file`);
-  // the inquiry address (owner 2026-12-03: business@, a catch-all; licensing@ and marketing@ do not exist)
+  // the same header nav and footer on every Spacey Cat page (owner rule), ignoring which link is the current page
+  const pages = fs.readdirSync(DIR).filter((f) => f.endsWith('.html')).sort();
+  const block = (src, re) => (src.match(re) || [''])[0].replace(/ aria-current="page"/g, '');
+  for (const [name, re] of [['header nav', /<nav aria-label="Spacey Cat">[\s\S]*?<\/nav>/], ['footer', /<footer\b[\s\S]*?<\/footer>/]]) {
+    const ref = block(html, re);
+    if (!ref) fail.push(`index.html: no ${name}`);
+    for (const page of pages) if (block(fs.readFileSync(path.join(DIR, page), 'utf8'), re) !== ref) fail.push(`${page}: the ${name} differs from index.html`);
+  }
+  // no em dash anywhere (pages, stylesheet, scripts), and every in-page #anchor resolves
+  for (const f of [...pages, 'assets/spaceycat.css', 'assets/sky.js', 'assets/contact.js']) {
+    const file = path.join(DIR, f);
+    if (!fs.existsSync(file)) { fail.push(`${f} is missing`); continue; }
+    const src = fs.readFileSync(file, 'utf8');
+    if (/\u2014|&mdash;|&#8212;/.test(src)) fail.push(`${f}: em dash`);
+    if (!f.endsWith('.html')) continue;
+    const ids = new Set([...src.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+    for (const m of src.matchAll(/href="#([^"]+)"/g)) if (!ids.has(m[1])) fail.push(`${f}: link to #${m[1]}, which does not exist`);
+    for (const m of src.matchAll(/href="([a-z-]+\.html)#([^"]+)"/g)) {
+      const target = path.join(DIR, m[1]);
+      if (fs.existsSync(target) && !new RegExp(`\\sid="${m[2]}"`).test(fs.readFileSync(target, 'utf8'))) fail.push(`${f}: link to ${m[1]}#${m[2]}, which does not exist`);
+    }
+  }
+  // the inquiry address (owner 2026-12-02: business@, a catch-all; licensing@ and marketing@ do not exist)
   const lic = path.join(DIR, 'licensing.html');
   if (fs.existsSync(lic) && !/<span data-contact-email="business">business at celadora\.net<\/span>/.test(fs.readFileSync(lic, 'utf8'))) fail.push('licensing.html: the inquiry address is not business at celadora.net');
   for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.html'))) if (/(licensing|marketing)(@| at )celadora/i.test(fs.readFileSync(path.join(DIR, f), 'utf8'))) fail.push(`${f}: an address that does not exist (licensing or marketing)`);
   // the page scripts make no network calls and keep no data
   for (const f of ['sky.js', 'contact.js']) {
     const file = path.join(DIR, 'assets', f);
-    if (!fs.existsSync(file)) continue;
+    if (!fs.existsSync(file)) { fail.push(`assets/${f} is missing`); continue; }
     const js = fs.readFileSync(file, 'utf8');
     if (/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|import\(|localStorage|sessionStorage|document\.cookie|https?:\/\//.test(js)) fail.push(`assets/${f}: network, storage or a URL`);
   }
@@ -170,6 +192,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   for (const page of fs.readdirSync(DIR).filter((f) => f.endsWith('.html'))) {
     for (const r of localRefs(fs.readFileSync(path.join(DIR, page), 'utf8'))) {
       if (r.startsWith('/')) fail.push(`${page}: root-absolute path ${r} (use a document-relative path)`);
+      else if (r.startsWith('../')) fail.push(`${page}: loads ${r} from outside the folder (the folder must move unchanged)`);
       else if (!fs.existsSync(path.join(DIR, r))) fail.push(`${page}: ${r} does not exist`);
     }
   }
