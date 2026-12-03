@@ -18,6 +18,11 @@
     "http://localhost:8791/regleur.html",
     "http://localhost:8791/regleur/privacy.html",
     "http://localhost:8791/regleur/support.html",
-    "http://localhost:8791/regleur/terms.html"
+    "http://localhost:8791/regleur/terms.html",
+    "http://localhost:8791/spaceycat/index.html",
+    "http://localhost:8791/spaceycat/privacy.html",
+    "http://localhost:8791/spaceycat/terms.html",
+    "http://localhost:8791/spaceycat/support.html",
+    "http://localhost:8791/spaceycat/licensing.html"
   ]
 }

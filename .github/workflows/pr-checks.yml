@@ -24,6 +24,7 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/check-guardrails.mjs
+      - run: node scripts/check-spaceycat.mjs
       - run: node scripts/asset-versions.mjs --check
 
   # This repo IS the website: GitHub Pages serves it verbatim, so committing
@@ -79,6 +80,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run check:privacy
+      - run: npm run check:spaceycat-sky
 
   gallery:
     name: Gallery behaviour
