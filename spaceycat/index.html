@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<!-- The Spacey Cat game page. Unlinked on purpose until launch. Its pictures and the cat constellation are generated in the game repo (website/spaceycat-io, README there); scripts/check-spaceycat.mjs holds its content rules. -->
+<!-- The Spacey Cat game page. Unlinked on purpose until launch. Its pictures are generated in the game repo (website/spaceycat-io, README there); scripts/check-spaceycat.mjs holds its content rules; assets/spaceycat.css is shared with privacy, terms and support. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spacey Cat - one tap, leave orbit</title>
-<meta name="description" content="Spacey Cat is a one-tap orbit arcade game: hop from planet to planet with exactly one button. Coming soon to iPhone, iPad and Android.">
+<meta name="description" content="Spacey Cat is a one-button orbit arcade game. Tap to leave orbit, catch the next ring. Coming soon to iPhone, iPad and Android.">
 <link rel="canonical" href="https://celadora.net/spaceycat/">
 <meta name="theme-color" content="#0b0820">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Spacey Cat">
 <meta property="og:title" content="Spacey Cat - one tap, leave orbit">
-<meta property="og:description" content="One tap. Leave orbit. A one-button orbit arcade game, coming soon to iPhone, iPad and Android.">
+<meta property="og:description" content="One tap. Leave orbit. Catch the ring. Coming soon to iPhone, iPad and Android.">
 <meta property="og:url" content="https://celadora.net/spaceycat/">
 <meta property="og:image" content="https://celadora.net/spaceycat/assets/og-image.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -22,179 +22,85 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Spacey Cat - one tap, leave orbit">
-<meta name="twitter:description" content="One tap. Leave orbit. A one-button orbit arcade game, coming soon to iPhone, iPad and Android.">
+<meta name="twitter:description" content="One tap. Leave orbit. Catch the ring. Coming soon to iPhone, iPad and Android.">
 <meta name="twitter:image" content="https://celadora.net/spaceycat/assets/og-image.jpg">
 <meta name="twitter:image:alt" content="The Spacey Cat logo, ONE TAP. LEAVE ORBIT., and the game's main screen: a space cat orbiting a planet.">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=57b64de4">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=1c8c7928">
 <link rel="preload" href="assets/logo.webp?v=7aae2e11" as="image" type="image/webp" fetchpriority="high">
 <link rel="preload" href="assets/fonts/Fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-@font-face{font-family:Fredoka;src:url(assets/fonts/Fredoka-latin.woff2) format("woff2");font-weight:300 700;font-display:swap}
-:root{--bg:#0b0820;--deep:#1a0f45;--violet:#2c1863;--frame:#2b1d5c;--ink:#1a1030;--cream:#fff4e0;--gold:#ffd36b;--gold2:#f59a3a;--lav:#b9a6ff;--fine:#c9c1e8;--star:#bfe9ff;--pink:#ff7aa8}
-*,*::before,*::after{box-sizing:border-box}
-html{background:var(--bg);color:var(--cream);-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100vh;font-family:Fredoka,ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:400;line-height:1.5;overflow-x:hidden;
-background:radial-gradient(90vmax 60vmax at 12% -10%,rgba(255,122,168,.16),transparent 60%),radial-gradient(80vmax 70vmax at 100% 30%,rgba(124,92,240,.24),transparent 60%),radial-gradient(70vmax 50vmax at 30% 110%,rgba(127,224,184,.08),transparent 60%),linear-gradient(180deg,var(--violet) 0,var(--deep) 38rem,var(--bg) 70rem);background-color:var(--bg)}
-img{max-width:100%;height:auto}
-a{color:var(--gold);text-underline-offset:3px}
-a:hover{color:var(--cream)}
-:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
-.skip{position:absolute;left:12px;top:-60px;z-index:10;background:var(--gold);color:var(--ink);font-weight:700;padding:10px 16px;border-radius:999px;text-decoration:none}
-.skip:focus{top:12px}
-.sky{position:fixed;inset:0;pointer-events:none;z-index:-1}
-.sky::before,.sky::after{content:"";position:absolute;inset:0}
-.sky::before{background-image:radial-gradient(1.4px 1.4px at 20px 30px,var(--cream),transparent),radial-gradient(1px 1px at 140px 90px,var(--cream),transparent),radial-gradient(1.6px 1.6px at 210px 200px,var(--star),transparent),radial-gradient(1px 1px at 60px 160px,var(--cream),transparent),radial-gradient(1.2px 1.2px at 250px 20px,var(--cream),transparent);background-size:257px 233px;opacity:.75;animation:twinkle 5s ease-in-out infinite alternate}
-.sky::after{background-image:radial-gradient(2px 2px at 40px 60px,var(--gold),transparent),radial-gradient(1.4px 1.4px at 300px 280px,var(--cream),transparent),radial-gradient(1.8px 1.8px at 180px 340px,var(--star),transparent),radial-gradient(1.2px 1.2px at 360px 140px,var(--cream),transparent);background-size:389px 401px;opacity:.5;animation:twinkle 7.5s ease-in-out -3s infinite alternate}
-@keyframes twinkle{from{opacity:.25}to{opacity:.9}}
-.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
-.hero{text-align:center;padding:clamp(20px,5vh,56px) 0 clamp(24px,5vh,48px)}
-.constellation{display:block;width:clamp(96px,22vw,150px);height:auto;margin:0 auto -4px;overflow:visible}
-.cl{stroke:var(--gold);stroke-width:2.2;stroke-linecap:round;opacity:.7;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .5s ease-out forwards;animation-delay:calc(var(--i) * 90ms + .2s)}
-.cs{fill:var(--cream);animation:twinkle 3s ease-in-out infinite alternate;animation-delay:calc(var(--i) * -.45s)}
-.cf{fill:var(--gold);opacity:0;animation:light .6s ease-out 2.1s forwards}
-@keyframes draw{to{stroke-dashoffset:0}}
-@keyframes light{to{opacity:1}}
-h1{margin:0;line-height:0}
-.logo{width:min(92%,560px);height:auto;filter:drop-shadow(0 10px 28px rgba(124,92,240,.45))}
-.hook{margin:6px 0 0;font-size:clamp(1.6rem,6.4vw,2.6rem);font-weight:700;letter-spacing:.02em;line-height:1.1}
-.hook span{color:var(--gold)}
-.lead{margin:12px auto 0;max-width:34rem;font-size:clamp(1rem,3.6vw,1.2rem);color:var(--fine)}
-.badges{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:22px 0 0;padding:0}
-.badge{display:flex;flex-direction:column;align-items:flex-start;gap:2px;flex:1 1 9rem;max-width:13rem;padding:10px 16px 11px;border-radius:18px;background:rgba(26,16,48,.75);border:2px solid rgba(255,211,107,.55);box-shadow:0 6px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,244,224,.12);text-align:left}
-.badge b{font-size:clamp(.98rem,3.6vw,1.1rem);font-weight:700;color:var(--cream);line-height:1.2}
-.badge small{font-size:.78rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
-h2{margin:0 0 6px;font-size:clamp(1.4rem,5vw,2rem);font-weight:700;line-height:1.15;text-align:center}
-.sub{margin:0 0 22px;text-align:center;color:var(--fine)}
-.howto{padding:clamp(16px,3vh,32px) 0}
-.steps{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,24px);max-width:1040px}
-@media (max-width:959px) and (min-width:720px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.step{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:16px;border-radius:24px;background:rgba(26,16,48,.6);border:1px solid rgba(185,166,255,.28)}
-.step img{display:block;width:min(100%,200px);aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 3px rgba(255,211,107,.55),0 10px 26px rgba(0,0,0,.45);background:var(--deep)}
-h3{margin:0 0 4px;font-size:1.15rem;font-weight:700;line-height:1.2;color:var(--cream)}
-.n{display:inline-grid;place-items:center;width:1.6em;height:1.6em;margin-right:6px;border-radius:50%;background:var(--gold);color:var(--ink);font-size:.85em;vertical-align:.1em}
-.step p{margin:0;color:var(--fine)}
-.streak{display:block;width:min(100%,200px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 70% 30%,rgba(255,211,107,.9) 0 6%,transparent 7%),repeating-linear-gradient(135deg,rgba(255,211,107,.0) 0 14px,rgba(255,211,107,.35) 14px 16px),radial-gradient(circle,var(--violet),var(--deep));box-shadow:0 0 0 3px rgba(255,211,107,.55),0 10px 26px rgba(0,0,0,.45)}
-@media (max-width:719px){
-.steps{grid-template-columns:1fr}
-.step{flex-direction:row;text-align:left;padding:12px 14px}
-.step img,.streak{width:96px;flex:0 0 96px}
-}
-.shots{padding:clamp(20px,4vh,40px) 0}
-.reel{list-style:none;margin:0 auto;padding:6px 0 10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,4vw,48px);max-width:600px}
-.reel li{margin:0}
-figure{margin:0;text-align:center}
-.phone{display:block;padding:clamp(4px,1.4vw,7px);border-radius:clamp(18px,5vw,30px);background:var(--frame);box-shadow:0 0 0 2px rgba(185,166,255,.45),0 18px 40px rgba(0,0,0,.5)}
-.phone img{display:block;width:100%;aspect-ratio:9/16;border-radius:clamp(14px,4vw,23px);background:var(--deep)}
-figcaption{margin-top:12px;font-weight:700;font-size:clamp(.85rem,3.2vw,1rem);line-height:1.25;letter-spacing:.03em}
-figcaption span{display:block;color:var(--gold)}
-footer{padding:28px 0 calc(28px + env(safe-area-inset-bottom));border-top:1px solid rgba(185,166,255,.2);text-align:center;font-size:.95rem;color:var(--fine)}
-footer ul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin:0 0 12px;padding:0}
-footer li a{display:inline-block;padding:8px 2px;font-weight:600}
-footer p{margin:4px 0}
-@media (prefers-reduced-motion:reduce){
-.sky::before,.sky::after,.cs{animation:none}
-.cl{animation:none;stroke-dashoffset:0}
-.cf{animation:none;opacity:1}
-}
-</style>
+<link rel="stylesheet" href="assets/spaceycat.css?v=e0b31c5f">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="sky" aria-hidden="true"></div>
-<header class="hero">
+<div class="sky" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="shoot"></i></div>
+<header class="wrap top">
+<a class="brand" href="index.html"><img src="assets/logo-small.webp?v=fc609c49" width="240" height="124" alt="Spacey Cat home"></a>
+<nav aria-label="Spacey Cat">
+<ul>
+<li><a href="index.html" aria-current="page">Home</a></li>
+<li><a href="privacy.html">Privacy</a></li>
+<li><a href="terms.html">Terms</a></li>
+<li><a href="support.html">Support</a></li>
+<li><a href="licensing.html">Licensing</a></li>
+</ul>
+</nav>
+</header>
+<main id="main">
+<section class="hero" aria-labelledby="hook">
 <div class="wrap">
-<!-- constellation:start (generated by source/constellation.mjs) -->
-<svg class="constellation" viewBox="-135 -100 270 185" width="270" height="185" aria-hidden="true" focusable="false">
-<line class="cl" style="--i:0" pathLength="1" x1="-95" y1="17" x2="-90" y2="-30"/>
-<line class="cl" style="--i:1" pathLength="1" x1="-90" y1="-30" x2="-75" y2="-89"/>
-<line class="cl" style="--i:2" pathLength="1" x1="-75" y1="-89" x2="-38" y2="-53"/>
-<line class="cl" style="--i:3" pathLength="1" x1="-38" y1="-53" x2="0" y2="-58"/>
-<line class="cl" style="--i:4" pathLength="1" x1="0" y1="-58" x2="38" y2="-53"/>
-<line class="cl" style="--i:5" pathLength="1" x1="38" y1="-53" x2="75" y2="-89"/>
-<line class="cl" style="--i:6" pathLength="1" x1="75" y1="-89" x2="90" y2="-30"/>
-<line class="cl" style="--i:7" pathLength="1" x1="90" y1="-30" x2="95" y2="17"/>
-<line class="cl" style="--i:8" pathLength="1" x1="95" y1="17" x2="70" y2="58"/>
-<line class="cl" style="--i:9" pathLength="1" x1="70" y1="58" x2="0" y2="75"/>
-<line class="cl" style="--i:10" pathLength="1" x1="0" y1="75" x2="-70" y2="58"/>
-<line class="cl" style="--i:11" pathLength="1" x1="-70" y1="58" x2="-95" y2="17"/>
-<line class="cl" style="--i:12" pathLength="1" x1="-52" y1="30" x2="-122" y2="20"/>
-<line class="cl" style="--i:13" pathLength="1" x1="-52" y1="40" x2="-117" y2="52"/>
-<line class="cl" style="--i:14" pathLength="1" x1="52" y1="30" x2="122" y2="20"/>
-<line class="cl" style="--i:15" pathLength="1" x1="52" y1="40" x2="117" y2="52"/>
-<line class="cl" style="--i:16" pathLength="1" x1="0" y1="26" x2="-17" y2="42"/>
-<line class="cl" style="--i:17" pathLength="1" x1="0" y1="26" x2="17" y2="42"/>
-<circle class="cs" style="--i:0" cx="-95" cy="17" r="2.6"/>
-<circle class="cs" style="--i:1" cx="-90" cy="-30" r="2.6"/>
-<circle class="cs" style="--i:2" cx="-75" cy="-89" r="2.6"/>
-<circle class="cs" style="--i:3" cx="-38" cy="-53" r="2.6"/>
-<circle class="cs" style="--i:4" cx="0" cy="-58" r="2.6"/>
-<circle class="cs" style="--i:5" cx="38" cy="-53" r="2.6"/>
-<circle class="cs" style="--i:6" cx="75" cy="-89" r="2.6"/>
-<circle class="cs" style="--i:0" cx="90" cy="-30" r="2.6"/>
-<circle class="cs" style="--i:1" cx="95" cy="17" r="2.6"/>
-<circle class="cs" style="--i:2" cx="70" cy="58" r="2.6"/>
-<circle class="cs" style="--i:3" cx="0" cy="75" r="2.6"/>
-<circle class="cs" style="--i:4" cx="-70" cy="58" r="2.6"/>
-<circle class="cs" style="--i:5" cx="-52" cy="30" r="2.6"/>
-<circle class="cs" style="--i:6" cx="-122" cy="20" r="2.6"/>
-<circle class="cs" style="--i:0" cx="-52" cy="40" r="2.6"/>
-<circle class="cs" style="--i:1" cx="-117" cy="52" r="2.6"/>
-<circle class="cs" style="--i:2" cx="52" cy="30" r="2.6"/>
-<circle class="cs" style="--i:3" cx="122" cy="20" r="2.6"/>
-<circle class="cs" style="--i:4" cx="52" cy="40" r="2.6"/>
-<circle class="cs" style="--i:5" cx="117" cy="52" r="2.6"/>
-<circle class="cs" style="--i:6" cx="0" cy="26" r="2.6"/>
-<circle class="cs" style="--i:0" cx="-17" cy="42" r="2.6"/>
-<circle class="cs" style="--i:1" cx="17" cy="42" r="2.6"/>
-<circle class="cf" style="--i:0" cx="-38" cy="-5" r="4.4"/>
-<circle class="cf" style="--i:1" cx="38" cy="-5" r="4.4"/>
-<circle class="cf" style="--i:2" cx="0" cy="26" r="3.4"/>
-</svg>
-<!-- constellation:end -->
 <h1><img class="logo" src="assets/logo.webp?v=7aae2e11" width="880" height="455" alt="Spacey Cat" fetchpriority="high" decoding="async"></h1>
-<p class="hook">ONE TAP. <span>LEAVE ORBIT.</span></p>
-<p class="lead">Spacey Cat™ is coming to iPhone, iPad and Android. A very rude spaceship, a rescue to fly, and exactly one button.</p>
+<p class="hook" id="hook">ONE TAP. <span>LEAVE ORBIT.</span></p>
+<p class="lead">A rude spaceship, a rescue plan and exactly one button. Spacey Cat™ is coming to iPhone, iPad and Android.</p>
 <ul class="badges">
 <li class="badge"><b>iPhone and iPad</b><small>coming soon</small></li>
 <li class="badge"><b>Android</b><small>coming soon</small></li>
 </ul>
 </div>
-</header>
-<main id="main">
+</section>
 <section class="howto" aria-labelledby="howto-h">
 <div class="wrap">
-<h2 id="howto-h">How to play</h2>
-<p class="sub">ONE TAP. THAT'S THE WHOLE CONTROL.</p>
+<h2 class="section-h" id="howto-h">How to play</h2>
+<p class="sub">One button. That's the whole manual.</p>
 <ol class="steps">
-<li class="step"><img src="assets/step-orbit.webp?v=47656ea6" width="320" height="320" loading="lazy" decoding="async" alt="A cat in a bubble helmet circles a planet with a face; a dotted aim guide points the way out."><div><h3><span class="n" aria-hidden="true">1</span> Orbit</h3><p>You circle a planet. The dotted guide shows where a tap will send you.</p></div></li>
-<li class="step"><img src="assets/step-launch.webp?v=05f9af57" width="320" height="320" loading="lazy" decoding="async" alt="The cat flies off the planet in a straight line toward the next one."><div><h3><span class="n" aria-hidden="true">2</span> Tap to leave orbit</h3><p>Tap, and you launch in a straight line.</p></div></li>
-<li class="step"><img src="assets/step-ring.webp?v=ebb27ec0" width="320" height="320" loading="lazy" decoding="async" alt="The cat lands on the next planet as its gold ring flashes."><div><h3><span class="n" aria-hidden="true">3</span> Catch the ring</h3><p>Cross the gold ring of a planet ahead to land. Then do it again.</p></div></li>
-<li class="step step-text"><span class="streak" aria-hidden="true"></span><div><h3><span class="n" aria-hidden="true">4</span> Go faster</h3><p>Build up speed and fly faster. Some things are better found mid-flight.</p></div></li>
+<li class="step"><img src="assets/step-orbit.webp?v=47656ea6" width="320" height="320" loading="lazy" decoding="async" alt="A space cat circles a smiling planet; a dotted aim line points the way out."><div><h3><span class="n" aria-hidden="true">1</span> Orbit</h3><p>Circle the planet. The dotted line shows where you will go.</p></div></li>
+<li class="step"><img src="assets/step-launch.webp?v=05f9af57" width="320" height="320" loading="lazy" decoding="async" alt="The space cat shoots off its planet in a straight line."><div><h3><span class="n" aria-hidden="true">2</span> Tap</h3><p>Tap once. You leave orbit in a dead-straight line.</p></div></li>
+<li class="step"><img src="assets/step-ring.webp?v=ebb27ec0" width="320" height="320" loading="lazy" decoding="async" alt="The space cat lands on the next planet as its gold ring flashes."><div><h3><span class="n" aria-hidden="true">3</span> Catch the ring</h3><p>Hit the gold ring around the next planet. Land. Repeat.</p></div></li>
+<li class="step"><img src="assets/step-faster.webp?v=ca1e943b" width="320" height="320" loading="lazy" decoding="async" alt="The space cat streaks across the sky trailing gold sparkles, with an X2 speed badge in the corner."><div><h3><span class="n" aria-hidden="true">4</span> Go faster</h3><p>Pick up speed and fly faster. The X2 means it worked.</p></div></li>
 </ol>
 </div>
 </section>
 <section class="shots" aria-labelledby="shots-h">
 <div class="wrap">
-<h2 id="shots-h">A few photos from orbit</h2>
+<h2 class="section-h" id="shots-h">A few photos from orbit</h2>
 <p class="sub">Real frames from the game. The rest is classified.</p>
 <ul class="reel">
-<li><figure><span class="phone"><img src="assets/shot-title.webp?v=4911176a" width="540" height="960" loading="lazy" decoding="async" alt="The Spacey Cat main screen: the logo over a night sky, and a space cat in a bubble helmet orbiting a smiling blue planet."></span><figcaption>TAP TO <span>LEAVE ORBIT.</span></figcaption></figure></li>
-<li><figure><span class="phone"><img src="assets/shot-orbit.webp?v=1b1de426" width="540" height="960" loading="lazy" decoding="async" alt="Early in a run: the cat lands on and circles a planet with a face, a dotted aim guide points ahead, and a dashed gold ring waits around the next planet."></span><figcaption>AIM. TAP. <span>CATCH THE RING.</span></figcaption></figure></li>
+<li><figure><span class="phone"><img src="assets/shot-title.webp?v=4911176a" width="540" height="960" loading="lazy" decoding="async" alt="The Spacey Cat main screen: the logo over a night sky and a space cat in a bubble helmet orbiting a smiling blue planet."></span><figcaption>TAP TO <span>LEAVE ORBIT.</span></figcaption></figure></li>
+<li><figure><span class="phone"><img src="assets/shot-orbit.webp?v=1b1de426" width="540" height="960" loading="lazy" decoding="async" alt="Early in a run: a space cat circles a smiling planet while a dotted aim line points at the next gold ring."></span><figcaption>AIM. TAP. <span>CATCH THE RING.</span></figcaption></figure></li>
 </ul>
 </div>
 </section>
+<section class="merch" aria-labelledby="merch-h">
+<div class="wrap">
+<div class="merch-band">
+<h2 class="section-h" id="merch-h">Merch: coming soon</h2>
+<p class="sub">It is on the way. That is all the briefing we are cleared to give.</p>
+<p class="merch-link"><a href="licensing.html">Licensing, merch and press inquiries</a></p>
+</div>
+</div>
+</section>
 </main>
-<footer>
+<footer class="site-foot">
 <div class="wrap">
 <nav aria-label="Legal and support">
 <ul>
 <li><a href="privacy.html">Privacy policy</a></li>
 <li><a href="terms.html">Terms of use</a></li>
 <li><a href="support.html">Support</a></li>
+<li><a href="licensing.html">Licensing</a></li>
 </ul>
 </nav>
-<p>Questions or trouble? Visit the <a href="support.html">Spacey Cat support page</a>.</p>
+<p>Questions? Visit the <a href="support.html">Spacey Cat support page</a>.</p>
 <p>Spacey Cat™</p>
 <p>Copyright 2026 Celadora Studios, LLC</p>
 </div>

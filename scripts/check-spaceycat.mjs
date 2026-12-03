@@ -23,7 +23,27 @@ export const FORBIDDEN = ['kid', 'kids', 'children', 'child', 'family', 'familie
   'purchases', 'cute', 'cuter', 'cutest', 'kitten', 'buddy', 'toddler', 'preschool', 'ages',
   // no character names or intros yet (owner 2026-12-02)
   'pip', 'mittens', 'doug', 'rocky'];
-export const BUDGET = { totalBytes: 600 * 1024, pictureBytes: 120 * 1024, stepBytes: 60 * 1024 };
+export const BUDGET = { totalBytes: 600 * 1024, pictureBytes: 120 * 1024, stepBytes: 60 * 1024, maxPixels: 1200 * 1200 };
+
+/** Width and height of a PNG, JPEG or WebP (no dependencies), or null. */
+export function imageSize(buf) {
+  if (buf.length > 24 && buf.readUInt32BE(0) === 0x89504e47) return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+  if (buf.length > 30 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') {
+    const kind = buf.toString('ascii', 12, 16);
+    if (kind === 'VP8X') return { w: 1 + buf.readUIntLE(24, 3), h: 1 + buf.readUIntLE(27, 3) };
+    if (kind === 'VP8L') { const b = buf.readUInt32LE(21); return { w: 1 + (b & 0x3fff), h: 1 + ((b >> 14) & 0x3fff) }; }
+    if (kind === 'VP8 ') return { w: buf.readUInt16LE(26) & 0x3fff, h: buf.readUInt16LE(28) & 0x3fff };
+  }
+  if (buf[0] === 0xff && buf[1] === 0xd8) {
+    for (let i = 2; i + 9 < buf.length;) {
+      if (buf[i] !== 0xff) { i++; continue; }
+      const m = buf[i + 1], len = buf.readUInt16BE(i + 2);
+      if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return { w: buf.readUInt16BE(i + 7), h: buf.readUInt16BE(i + 5) };
+      i += 2 + len;
+    }
+  }
+  return null;
+}
 
 /** Visible text: no style, no svg, no tags, entities decoded enough for word checks. */
 export function visibleText(html) {
@@ -37,9 +57,32 @@ export function visibleText(html) {
     .replace(/\s+/g, ' ');
 }
 
+/** Local files a page loads: img/source src and srcset, link href (stylesheet, icon, preload), script src. */
+export function localRefs(html) {
+  const out = new Set();
+  const tags = html.replace(/<!--[\s\S]*?-->/g, '').match(/<(?:img|source|link|script)\b[^>]*>/gi) || [];
+  for (const t of tags) {
+    for (const m of t.matchAll(/\s(?:src|href)="([^"]+)"/g)) out.add(m[1]);
+    for (const m of t.matchAll(/\ssrcset="([^"]+)"/g)) for (const part of m[1].split(',')) out.add(part.trim().split(/\s+/)[0]);
+  }
+  return [...out].filter((u) => !/^(?:[a-z]+:)?\/\//i.test(u) && !/^(?:data|mailto):/i.test(u)).map((u) => u.split(/[?#]/)[0]);
+}
+/** url() references inside a stylesheet. */
+export function cssRefs(css) {
+  return [...css.matchAll(/url\(\s*['"]?([^)'"]+)['"]?\s*\)/g)].map((m) => m[1].split(/[?#]/)[0]).filter((u) => !/^(?:data:|[a-z]+:\/\/)/i.test(u));
+}
+
 /** Every rule; returns a list of failures (empty when the page is fine). */
-export function checkPage(html, sizeOf) {
+export function checkPage(html, sizeOf, css = '', readAsset = null) {
   const fail = [];
+  // raster only (owner rule): no SVG in the page or its stylesheet, inline, linked or as a data URI
+  for (const [name, src] of [['page', html], ['stylesheet', css]]) {
+    if (/<svg|\.svg\b|image\/svg|<symbol|<use\b/i.test(src)) fail.push(`SVG in the ${name} (raster images only)`);
+    if (/url\(\s*['"]?(?:https?:)?\/\//i.test(src)) fail.push(`an external url() in the ${name}`);
+  }
+  if (/class="streak"|placeholder/i.test(html)) fail.push('a placeholder instead of a real picture');
+  const steps = html.match(/<li class="step">[\s\S]*?<\/li>/g) || [];
+  if (steps.length !== 4 || !steps.every((li) => /<img /.test(li))) fail.push('how to play needs four steps, each with a real picture');
   const text = visibleText(html);
   if (html.includes('—')) fail.push('em dash in the page');
   for (const w of FORBIDDEN) {
@@ -54,10 +97,10 @@ export function checkPage(html, sizeOf) {
   if (!/Android[\s\S]{0,80}coming soon/i.test(text)) fail.push('no "Android: coming soon" badge');
   if (/download on the app store|get it on google play|apps\.apple\.com|play\.google\.com/i.test(html)) fail.push('store badge or store link before launch');
   if (/<script/i.test(html)) fail.push('the page has a script (it is meant to have none)');
+  if (/spaceycat-stats/i.test(html)) fail.push('the stats service hostname is published');
   if (/analytics\.js|cloudflareinsights|posthog|gtag|googletagmanager/i.test(html)) fail.push('a tracker is referenced');
   const loads = html.replace(/<a [^>]*href="https:\/\/[^"]*"/g, '').replace(/<link rel="canonical" href="https:\/\/[^"]*">/g, '');
   if (/(?:src|href)="(?:https?:)?\/\//i.test(loads)) fail.push('an external src or stylesheet URL');
-  if (/url\(\s*['"]?(?:https?:)?\/\//i.test(html)) fail.push('an external url() in CSS (fonts are self-hosted)');
   if ((html.match(/<h1[\s>]/g) || []).length !== 1) fail.push('the page needs exactly one h1');
   if (!/<html lang="en"/.test(html)) fail.push('lang="en" missing');
   if (!/<main[\s>]/.test(html)) fail.push('no <main> landmark');
@@ -65,14 +108,20 @@ export function checkPage(html, sizeOf) {
   const imgs = [...html.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
   for (const img of imgs) {
     for (const a of ['alt', 'width', 'height']) if (!new RegExp(`\\s${a}="[^"]+"`).test(img)) fail.push(`<img> without ${a}: ${img.slice(0, 80)}`);
-    if (!/class="logo"/.test(img) && !/loading="lazy"/.test(img)) fail.push(`below-the-fold <img> is not lazy: ${img.slice(0, 80)}`);
+    if (!/class="logo"|alt="Spacey Cat home"/.test(img) && !/loading="lazy"/.test(img)) fail.push(`below-the-fold <img> is not lazy: ${img.slice(0, 80)}`);
   }
   // weight: the page and every local file it loads (icons and the share card are not part of a page view)
-  const refs = new Set([...html.matchAll(/(?:src|href)="(assets\/[^"?#]+)/g), ...html.matchAll(/url\((assets\/[^)?#'"]+)/g)].map((m) => m[1]));
+  const refs = new Set([...html.matchAll(/(?:src|href)="(assets\/[^"?#]+)/g)].map((m) => m[1]));
+  for (const m of css.matchAll(/url\(\s*['"]?([^)'"?#]+)/g)) refs.add('assets/' + m[1]);
   let total = Buffer.byteLength(html);
   for (const r of refs) {
     const size = sizeOf(r);
     if (size === null) { fail.push(`${r} is linked but missing`); continue; }
+    if (readAsset && /\.(webp|png|jpe?g)$/.test(r)) {
+      const d = imageSize(readAsset(r));
+      if (!d) fail.push(`${r}: not a PNG, JPEG or WebP`);
+      else if (d.w * d.h > BUDGET.maxPixels) fail.push(`${r} is ${d.w}x${d.h}, over the pixel budget`);
+    }
     if (/apple-touch-icon|favicon/.test(r)) continue;
     total += size;
     if (/step-/.test(r) && size > BUDGET.stepBytes) fail.push(`${r} is ${size} bytes (step budget ${BUDGET.stepBytes})`);
@@ -86,7 +135,29 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (!fs.existsSync(PAGE)) { console.log('spaceycat: no spaceycat/index.html, nothing to check'); process.exit(0); }
   const html = fs.readFileSync(PAGE, 'utf8');
   const sizeOf = (rel) => { const f = path.join(DIR, rel); return fs.existsSync(f) ? fs.statSync(f).size : null; };
-  const { fail, total } = checkPage(html, sizeOf);
+  const cssFile = path.join(DIR, 'assets', 'spaceycat.css');
+  const css = fs.existsSync(cssFile) ? fs.readFileSync(cssFile, 'utf8') : '';
+  const { fail, total } = checkPage(html, sizeOf, css, (rel) => fs.readFileSync(path.join(DIR, rel)));
+  // the other Spacey Cat pages: raster only, no trackers, the shared stylesheet
+  for (const page of ['privacy.html', 'terms.html', 'support.html', 'licensing.html']) {
+    const f = path.join(DIR, page);
+    if (!fs.existsSync(f)) continue;
+    const src = fs.readFileSync(f, 'utf8');
+    if (/<svg|\.svg\b|image\/svg/i.test(src)) fail.push(`${page}: SVG (raster images only)`);
+    if (/analytics\.js|cloudflareinsights|posthog/i.test(src)) fail.push(`${page}: a tracker is referenced`);
+    if (/spaceycat-stats/i.test(src)) fail.push(`${page}: publishes the stats service hostname (the privacy policy no longer names it)`);
+    if (!/href="assets\/spaceycat\.css/.test(src)) fail.push(`${page}: does not use the shared assets/spaceycat.css`);
+  }
+  for (const f of fs.readdirSync(path.join(DIR, 'assets'))) if (/\.svg$/i.test(f)) fail.push(`assets/${f}: SVG file`);
+  // every local file a Spacey Cat page or its stylesheet loads must exist, relative to that file (document-relative paths
+  // only, so the pages work served at /spaceycat/ and opened from disk)
+  for (const page of fs.readdirSync(DIR).filter((f) => f.endsWith('.html'))) {
+    for (const r of localRefs(fs.readFileSync(path.join(DIR, page), 'utf8'))) {
+      if (r.startsWith('/')) fail.push(`${page}: root-absolute path ${r} (use a document-relative path)`);
+      else if (!fs.existsSync(path.join(DIR, r))) fail.push(`${page}: ${r} does not exist`);
+    }
+  }
+  for (const r of cssRefs(css)) if (!fs.existsSync(path.join(DIR, 'assets', r))) fail.push(`assets/spaceycat.css: url(${r}) does not exist`);
   if (fail.length) { console.error(`spaceycat: ${fail.length} failure(s)`); for (const f of fail) console.error('  - ' + f); process.exit(1); }
   console.log(`spaceycat: OK (page weight ${total} bytes)`);
 }
