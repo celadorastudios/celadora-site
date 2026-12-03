@@ -51,7 +51,24 @@ const LINK = new RegExp(`((?:href|src)=")(/?)(${names})(?:\\?v=[^"]*)?(")`, 'g')
    the folder can later move to its own domain unchanged. Images only; the
    page's CSS is inline. */
 const FOLDERS = ['spaceycat'];
+/* Stylesheets in a folder's assets/ reference images in assets/sky/ (and any
+   other subfolder) by url(); those get a hash too, written into the CSS
+   before the CSS itself is hashed, so a new tile means a new stylesheet URL. */
+const cssProblems = [];
+function stampCss(dir) {
+  const base = path.join(ROOT, dir, 'assets');
+  for (const css of fs.readdirSync(base).filter((f) => f.endsWith('.css'))) {
+    const file = path.join(base, css), before = fs.readFileSync(file, 'utf8');
+    const after = before.replace(/url\(([a-z0-9_\/-]+\.(?:webp|png|jpe?g))(?:\?v=[0-9a-f]*)?\)/gi, (m, rel) => {
+      const target = path.join(base, rel);
+      return fs.existsSync(target) ? `url(${rel}?v=${hashOf(path.relative(ROOT, target))})` : m;
+    });
+    if (after === before) continue;
+    if (CHECK) cssProblems.push(`${dir}/assets/${css}`); else fs.writeFileSync(file, after);
+  }
+}
 const folderJobs = FOLDERS.filter((d) => fs.existsSync(path.join(ROOT, d, 'assets'))).map((dir) => {
+  stampCss(dir);
   const files = fs.readdirSync(path.join(ROOT, dir, 'assets')).filter((f) => /\.(jpe?g|png|webp|css|js)$/.test(f)).map((f) => `assets/${f}`);
   const fh = new Map(files.map((f) => [f, hashOf(`${dir}/${f}`)]));
   const re = new RegExp(`((?:href|src)=")()(${files.map((a) => a.replace(/\./g, '\\.')).join('|')})(?:\\?v=[^"]*)?(")`, 'g');
@@ -90,6 +107,8 @@ for (const job of folderJobs) {
     else { fs.writeFileSync(file, after); rewritten += 1; }
   }
 }
+
+problems.push(...cssProblems);
 
 if (CHECK) {
   if (problems.length) {

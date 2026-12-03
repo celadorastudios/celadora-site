@@ -2,7 +2,7 @@
  * no harvestable mailto: in the served HTML. Any element with
  * data-contact-email="<mailbox>" is filled in at runtime with a link to that
  * mailbox at the site's domain; the element keeps a readable fallback
- * ("licensing at celadora.net") for readers without JavaScript. The mailbox
+ * ("business at celadora.net") for readers without JavaScript. The mailbox
  * name lives in that one element, so changing it is a single edit. */
 (function () {
   'use strict';

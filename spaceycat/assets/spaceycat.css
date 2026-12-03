@@ -5,8 +5,10 @@
 @font-face{font-family:Fredoka;src:url(fonts/Fredoka-latin.woff2) format("woff2");font-weight:300 700;font-display:swap}
 :root{--bg:#0b0820;--deep:#1a0f45;--violet:#2c1863;--frame:#2b1d5c;--ink:#1a1030;--cream:#fff4e0;--gold:#ffd36b;--lav:#b9a6ff;--fine:#d2cbee;--star:#bfe9ff;--pink:#ff9ec4;--line:rgba(185,166,255,.28)}
 *,*::before,*::after{box-sizing:border-box}
-html{background:var(--bg);color:var(--cream);-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100vh;font-family:Fredoka,ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;line-height:1.5;overflow-x:hidden;background:linear-gradient(180deg,var(--violet) 0,var(--deep) 36rem,var(--bg) 68rem);background-color:var(--bg)}
+/* The page gradient sits on html (the canvas), not on body: a body background would paint over the fixed star field
+   (.sky, z-index -1), which is how the first version's stars went missing. */
+html{background:linear-gradient(180deg,var(--violet) 0,var(--deep) 36rem,var(--bg) 68rem) var(--bg);color:var(--cream);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;font-family:Fredoka,ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;line-height:1.5;overflow-x:hidden;background:transparent}
 img{max-width:100%;height:auto}
 a{color:var(--gold);text-underline-offset:3px}
 a:hover{color:var(--cream)}
@@ -16,27 +18,44 @@ a:hover{color:var(--cream)}
 .wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
 
 /* ------------------------------------------------------------ the living night sky (fixed, behind everything)
-   Nebula: static radial glows. Three star layers: tiled gradient dots in the game's colours, each twinkling on its own
-   timing and drifting upward very slowly (one tile per loop, so it never jumps). One shooting star every few seconds. */
-.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+   Built to be cheap to scroll: every star layer is a small pre-rendered raster tile (assets/sky/, drawn by the game
+   repo's website/spaceycat-io/source/sky-tiles.mjs at 2x), repeated as a background on its own compositor layer, so
+   scrolling and fading move cached textures; nothing repaints. Three dot layers (480, 640 and 800 px tiles, so they
+   never line up) twinkle by opacity and drift by transform. The two nearer layers carry STREAK twins (tail below for
+   scrolling down, above for scrolling up), invisible at rest; assets/sky.js fades them in with scroll speed and moves
+   each layer with a small parallax while the page scrolls, then stops. A rare shooting star. The nebula is a static
+   gradient on .sky. Without JavaScript the stars still twinkle; reduced motion keeps everything still. */
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict;
 background:radial-gradient(60vmax 45vmax at 10% 0%,rgba(255,122,168,.15),transparent 70%),radial-gradient(70vmax 55vmax at 100% 35%,rgba(124,92,240,.22),transparent 70%),radial-gradient(55vmax 40vmax at 25% 100%,rgba(150,70,200,.14),transparent 70%)}
-.sky i{position:absolute;left:0;right:0;top:0;height:calc(100% + 420px);display:block}
-.sky .s1{background-image:radial-gradient(1.1px 1.1px at 23px 41px,var(--cream),transparent),radial-gradient(1px 1px at 147px 96px,var(--cream),transparent),radial-gradient(1.3px 1.3px at 211px 187px,var(--star),transparent),radial-gradient(1px 1px at 68px 166px,var(--cream),transparent),radial-gradient(1.2px 1.2px at 252px 24px,var(--lav),transparent),radial-gradient(1px 1px at 120px 222px,var(--cream),transparent);background-size:263px 239px;opacity:.7;animation:tw1 6s ease-in-out infinite alternate,drift1 240s linear infinite}
-.sky .s2{background-image:radial-gradient(1.8px 1.8px at 41px 62px,var(--gold),transparent),radial-gradient(1.5px 1.5px at 303px 281px,var(--cream),transparent),radial-gradient(1.6px 1.6px at 182px 344px,var(--pink),transparent),radial-gradient(1.4px 1.4px at 357px 139px,var(--cream),transparent),radial-gradient(1.5px 1.5px at 96px 382px,var(--lav),transparent);background-size:397px 409px;opacity:.6;animation:tw2 8.5s ease-in-out -2s infinite alternate,drift2 170s linear infinite}
-.sky .s3{background-image:radial-gradient(2.4px 2.4px at 120px 90px,var(--cream),transparent),radial-gradient(2.2px 2.2px at 470px 330px,var(--gold),transparent),radial-gradient(2px 2px at 300px 520px,var(--star),transparent);background-size:563px 587px;opacity:.5;animation:tw3 4.8s ease-in-out -1s infinite alternate,drift3 120s linear infinite}
-@keyframes tw1{from{opacity:.35}to{opacity:.85}}
-@keyframes tw2{from{opacity:.75}to{opacity:.2}}
-@keyframes tw3{0%{opacity:.15}60%{opacity:.9}100%{opacity:.4}}
-@keyframes drift1{to{transform:translate3d(0,-239px,0)}}
-@keyframes drift2{to{transform:translate3d(0,-409px,0)}}
-@keyframes drift3{to{transform:translate3d(0,-587px,0)}}
+.sky b,.sky u{position:absolute;inset:0;display:block;text-decoration:none}
+.sky b{top:-800px;bottom:-800px;will-change:transform}
+.sky i,.sky span{position:absolute;inset:0;display:block}
+.sky i{background-repeat:repeat}
+.sky .k{opacity:0;will-change:opacity}
+.sky .l1 u{animation:drift1 240s linear infinite}
+.sky .l2 u{animation:drift2 170s linear infinite}
+.sky .l3 u{animation:drift3 120s linear infinite}
+.sky .s1{background-image:url(sky/s1.webp?v=1df7985d);background-size:480px 480px;opacity:.85;animation:tw1 6s ease-in-out infinite alternate}
+.sky .s2{background-image:url(sky/s2.webp?v=7baa28b9);background-size:640px 640px;opacity:.8;animation:tw2 8.5s ease-in-out -2s infinite alternate}
+.sky .s3{background-image:url(sky/s3.webp?v=a91db72f);background-size:800px 800px;opacity:.75;animation:tw3 4.8s ease-in-out -1s infinite alternate}
+.sky .k2d{background-image:url(sky/s2-down.webp?v=356c650b);background-size:640px 640px}
+.sky .k2u{background-image:url(sky/s2-up.webp?v=404ebada);background-size:640px 640px}
+.sky .k3d{background-image:url(sky/s3-down.webp?v=dac3e0e0);background-size:800px 800px}
+.sky .k3u{background-image:url(sky/s3-up.webp?v=52064deb);background-size:800px 800px}
+@keyframes tw1{from{opacity:.55}to{opacity:1}}
+@keyframes tw2{from{opacity:.95}to{opacity:.45}}
+@keyframes tw3{0%{opacity:.35}60%{opacity:1}100%{opacity:.6}}
+@keyframes drift1{to{transform:translate3d(0,-480px,0)}}
+@keyframes drift2{to{transform:translate3d(0,-640px,0)}}
+@keyframes drift3{to{transform:translate3d(0,-800px,0)}}
 /* the shooting star: a thin gradient line that crosses the top of the sky once every 11 s */
-.sky .shoot{top:12vh;left:-160px;right:auto;width:150px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,244,224,0),rgba(255,244,224,.95));opacity:0;transform:rotate(18deg);animation:shoot 11s ease-in 3s infinite}
+.sky .shoot{position:absolute;inset:auto;top:12vh;left:-160px;width:150px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,244,224,0),rgba(255,244,224,.95));opacity:0;transform:rotate(18deg);animation:shoot 11s ease-in 3s infinite}
 @keyframes shoot{0%,86%{opacity:0;transform:translate3d(0,0,0) rotate(18deg)}88%{opacity:1}96%{opacity:0;transform:translate3d(70vw,22vw,0) rotate(18deg)}100%{opacity:0;transform:translate3d(70vw,22vw,0) rotate(18deg)}}
-/* calmer and dimmer behind long text (privacy, terms, support) */
-.sky.calm .s1{opacity:.45;animation-duration:9s,320s}
-.sky.calm .s2{opacity:.35;animation-duration:12s,260s}
-.sky.calm .s3,.sky.calm .shoot{display:none}
+/* calmer and dimmer behind long text (privacy, terms, support, licensing) */
+.sky.calm .s1{opacity:.6;animation-duration:9s}
+.sky.calm .s2{opacity:.5;animation-duration:12s}
+.sky.calm .l1 u{animation-duration:320s}
+.sky.calm .l2 u{animation-duration:260s}
 
 /* ------------------------------------------------------------ header and footer (every Spacey Cat page) */
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px;padding-top:12px;padding-bottom:12px}
@@ -122,7 +141,9 @@ figcaption span{display:block;color:var(--gold)}
 .legal-footer a[aria-current="page"]{color:var(--cream);text-decoration:none}
 
 @media (prefers-reduced-motion:reduce){
-.sky i,.hero h1::after{animation:none!important}
+.sky i,.sky u,.hero h1::after{animation:none!important}
+.sky b{transform:none!important}
+.sky .k{display:none}
 .sky .shoot,.hero h1::after{display:none}
 }
 @media print{
@@ -145,3 +166,5 @@ details.legal-faq>*{display:block}
 .merch-link{margin:0}
 .merch-link a{display:inline-block;padding:10px 20px;border-radius:999px;background:var(--gold);color:var(--ink);font-weight:700;text-decoration:none}
 .merch-link a:hover{background:var(--cream);color:var(--ink)}
+
+.hook,.lead,.sub,.section-h{text-shadow:0 1px 10px rgba(11,8,32,.9),0 0 2px rgba(11,8,32,.8)}

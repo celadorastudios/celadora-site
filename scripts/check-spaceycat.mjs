@@ -23,7 +23,7 @@ export const FORBIDDEN = ['kid', 'kids', 'children', 'child', 'family', 'familie
   'purchases', 'cute', 'cuter', 'cutest', 'kitten', 'buddy', 'toddler', 'preschool', 'ages',
   // no character names or intros yet (owner 2026-12-02)
   'pip', 'mittens', 'doug', 'rocky'];
-export const BUDGET = { totalBytes: 600 * 1024, pictureBytes: 120 * 1024, stepBytes: 60 * 1024, maxPixels: 1200 * 1200 };
+export const BUDGET = { totalBytes: 600 * 1024, pictureBytes: 120 * 1024, stepBytes: 60 * 1024, maxPixels: 1200 * 1200, skyBytes: 64 * 1024 };
 
 /** Width and height of a PNG, JPEG or WebP (no dependencies), or null. */
 export function imageSize(buf) {
@@ -96,7 +96,9 @@ export function checkPage(html, sizeOf, css = '', readAsset = null) {
   if (!/iPhone and iPad[\s\S]{0,80}coming soon/i.test(text)) fail.push('no "iPhone and iPad: coming soon" badge');
   if (!/Android[\s\S]{0,80}coming soon/i.test(text)) fail.push('no "Android: coming soon" badge');
   if (/download on the app store|get it on google play|apps\.apple\.com|play\.google\.com/i.test(html)) fail.push('store badge or store link before launch');
-  if (/<script/i.test(html)) fail.push('the page has a script (it is meant to have none)');
+  // the one script the game page may load: the sky's scroll motion (local, deferred, no inline code)
+  const scripts = html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) || [];
+  if (scripts.length !== 1 || !/^<script src="assets\/sky\.js(\?v=[0-9a-f]+)?" defer><\/script>$/.test(scripts[0])) fail.push('the game page may load only assets/sky.js (deferred, no inline script)');
   if (/spaceycat-stats/i.test(html)) fail.push('the stats service hostname is published');
   if (/analytics\.js|cloudflareinsights|posthog|gtag|googletagmanager/i.test(html)) fail.push('a tracker is referenced');
   const loads = html.replace(/<a [^>]*href="https:\/\/[^"]*"/g, '').replace(/<link rel="canonical" href="https:\/\/[^"]*">/g, '');
@@ -120,13 +122,16 @@ export function checkPage(html, sizeOf, css = '', readAsset = null) {
     if (readAsset && /\.(webp|png|jpe?g)$/.test(r)) {
       const d = imageSize(readAsset(r));
       if (!d) fail.push(`${r}: not a PNG, JPEG or WebP`);
-      else if (d.w * d.h > BUDGET.maxPixels) fail.push(`${r} is ${d.w}x${d.h}, over the pixel budget`);
+      else if (!r.startsWith('assets/sky/') && d.w * d.h > BUDGET.maxPixels) fail.push(`${r} is ${d.w}x${d.h}, over the pixel budget`);
     }
     if (/apple-touch-icon|favicon/.test(r)) continue;
     total += size;
     if (/step-/.test(r) && size > BUDGET.stepBytes) fail.push(`${r} is ${size} bytes (step budget ${BUDGET.stepBytes})`);
     else if (/\.(webp|png|jpe?g)$/.test(r) && size > BUDGET.pictureBytes) fail.push(`${r} is ${size} bytes (picture budget ${BUDGET.pictureBytes})`);
   }
+  // the star tiles are mostly transparent textures (2x their CSS tile size); they have their own byte budget
+  const sky = [...refs].filter((r) => r.startsWith('assets/sky/')).reduce((a, r) => a + (sizeOf(r) || 0), 0);
+  if (sky > BUDGET.skyBytes) fail.push(`star tiles are ${sky} bytes (budget ${BUDGET.skyBytes})`);
   if (total > BUDGET.totalBytes) fail.push(`page weight ${total} bytes is over ${BUDGET.totalBytes}`);
   return { fail, total, refs: [...refs] };
 }
@@ -149,6 +154,17 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (!/href="assets\/spaceycat\.css/.test(src)) fail.push(`${page}: does not use the shared assets/spaceycat.css`);
   }
   for (const f of fs.readdirSync(path.join(DIR, 'assets'))) if (/\.svg$/i.test(f)) fail.push(`assets/${f}: SVG file`);
+  // the inquiry address (owner 2026-12-03: business@, a catch-all; licensing@ and marketing@ do not exist)
+  const lic = path.join(DIR, 'licensing.html');
+  if (fs.existsSync(lic) && !/<span data-contact-email="business">business at celadora\.net<\/span>/.test(fs.readFileSync(lic, 'utf8'))) fail.push('licensing.html: the inquiry address is not business at celadora.net');
+  for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.html'))) if (/(licensing|marketing)(@| at )celadora/i.test(fs.readFileSync(path.join(DIR, f), 'utf8'))) fail.push(`${f}: an address that does not exist (licensing or marketing)`);
+  // the page scripts make no network calls and keep no data
+  for (const f of ['sky.js', 'contact.js']) {
+    const file = path.join(DIR, 'assets', f);
+    if (!fs.existsSync(file)) continue;
+    const js = fs.readFileSync(file, 'utf8');
+    if (/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|import\(|localStorage|sessionStorage|document\.cookie|https?:\/\//.test(js)) fail.push(`assets/${f}: network, storage or a URL`);
+  }
   // every local file a Spacey Cat page or its stylesheet loads must exist, relative to that file (document-relative paths
   // only, so the pages work served at /spaceycat/ and opened from disk)
   for (const page of fs.readdirSync(DIR).filter((f) => f.endsWith('.html'))) {
