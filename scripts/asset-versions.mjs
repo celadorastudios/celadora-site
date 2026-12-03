@@ -46,6 +46,19 @@ const pages = [
 const names = ASSETS.map((a) => a.replace(/\./g, '\\.')).join('|');
 const LINK = new RegExp(`((?:href|src)=")(/?)(${names})(?:\\?v=[^"]*)?(")`, 'g');
 
+/* Product folders that keep their own assets/ beside their pages and link them
+   relatively (spaceycat/index.html -> assets/logo.webp). Portable on purpose:
+   the folder can later move to its own domain unchanged. Images only; the
+   page's CSS is inline. */
+const FOLDERS = ['spaceycat'];
+const folderJobs = FOLDERS.filter((d) => fs.existsSync(path.join(ROOT, d, 'assets'))).map((dir) => {
+  const files = fs.readdirSync(path.join(ROOT, dir, 'assets')).filter((f) => /\.(jpe?g|png|webp)$/.test(f)).map((f) => `assets/${f}`);
+  const fh = new Map(files.map((f) => [f, hashOf(`${dir}/${f}`)]));
+  const re = new RegExp(`((?:href|src)=")()(${files.map((a) => a.replace(/\./g, '\\.')).join('|')})(?:\\?v=[^"]*)?(")`, 'g');
+  const folderPages = fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith('.html')).map((f) => `${dir}/${f}`);
+  return { pages: folderPages, re, hashes: fh, count: files.length };
+}).filter((j) => j.count > 0);
+
 const problems = [];
 let rewritten = 0;
 
@@ -59,6 +72,17 @@ for (const page of pages) {
   } else {
     fs.writeFileSync(file, after);
     rewritten += 1;
+  }
+}
+
+for (const job of folderJobs) {
+  for (const page of job.pages) {
+    const file = path.join(ROOT, page);
+    const before = fs.readFileSync(file, 'utf8');
+    const after = before.replace(job.re, (_m, attr, slash, name, close) => `${attr}${slash}${name}?v=${job.hashes.get(name)}${close}`);
+    if (after === before) continue;
+    if (CHECK) problems.push(page);
+    else { fs.writeFileSync(file, after); rewritten += 1; }
   }
 }
 
