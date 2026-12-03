@@ -1,0 +1,146 @@
+/* Spacey Cat pages (spaceycat/): the game's look. One stylesheet for the game page and the Spacey Cat privacy, terms and
+   support pages. Night sky #0b0820, the game's purples and golds, Fredoka (self-hosted, SIL OFL). No SVG anywhere: the
+   star field, the shooting star and the logo glint are CSS gradients; animation touches only transform and opacity, and
+   prefers-reduced-motion stops all of it. */
+@font-face{font-family:Fredoka;src:url(fonts/Fredoka-latin.woff2) format("woff2");font-weight:300 700;font-display:swap}
+:root{--bg:#0b0820;--deep:#1a0f45;--violet:#2c1863;--frame:#2b1d5c;--ink:#1a1030;--cream:#fff4e0;--gold:#ffd36b;--lav:#b9a6ff;--fine:#d2cbee;--star:#bfe9ff;--pink:#ff9ec4;--line:rgba(185,166,255,.28)}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg);color:var(--cream);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;font-family:Fredoka,ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;line-height:1.5;overflow-x:hidden;background:linear-gradient(180deg,var(--violet) 0,var(--deep) 36rem,var(--bg) 68rem);background-color:var(--bg)}
+img{max-width:100%;height:auto}
+a{color:var(--gold);text-underline-offset:3px}
+a:hover{color:var(--cream)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:12px;top:-60px;z-index:10;background:var(--gold);color:var(--ink);font-weight:700;padding:10px 16px;border-radius:999px;text-decoration:none}
+.skip:focus{top:12px}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+
+/* ------------------------------------------------------------ the living night sky (fixed, behind everything)
+   Nebula: static radial glows. Three star layers: tiled gradient dots in the game's colours, each twinkling on its own
+   timing and drifting upward very slowly (one tile per loop, so it never jumps). One shooting star every few seconds. */
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+background:radial-gradient(60vmax 45vmax at 10% 0%,rgba(255,122,168,.15),transparent 70%),radial-gradient(70vmax 55vmax at 100% 35%,rgba(124,92,240,.22),transparent 70%),radial-gradient(55vmax 40vmax at 25% 100%,rgba(150,70,200,.14),transparent 70%)}
+.sky i{position:absolute;left:0;right:0;top:0;height:calc(100% + 420px);display:block}
+.sky .s1{background-image:radial-gradient(1.1px 1.1px at 23px 41px,var(--cream),transparent),radial-gradient(1px 1px at 147px 96px,var(--cream),transparent),radial-gradient(1.3px 1.3px at 211px 187px,var(--star),transparent),radial-gradient(1px 1px at 68px 166px,var(--cream),transparent),radial-gradient(1.2px 1.2px at 252px 24px,var(--lav),transparent),radial-gradient(1px 1px at 120px 222px,var(--cream),transparent);background-size:263px 239px;opacity:.7;animation:tw1 6s ease-in-out infinite alternate,drift1 240s linear infinite}
+.sky .s2{background-image:radial-gradient(1.8px 1.8px at 41px 62px,var(--gold),transparent),radial-gradient(1.5px 1.5px at 303px 281px,var(--cream),transparent),radial-gradient(1.6px 1.6px at 182px 344px,var(--pink),transparent),radial-gradient(1.4px 1.4px at 357px 139px,var(--cream),transparent),radial-gradient(1.5px 1.5px at 96px 382px,var(--lav),transparent);background-size:397px 409px;opacity:.6;animation:tw2 8.5s ease-in-out -2s infinite alternate,drift2 170s linear infinite}
+.sky .s3{background-image:radial-gradient(2.4px 2.4px at 120px 90px,var(--cream),transparent),radial-gradient(2.2px 2.2px at 470px 330px,var(--gold),transparent),radial-gradient(2px 2px at 300px 520px,var(--star),transparent);background-size:563px 587px;opacity:.5;animation:tw3 4.8s ease-in-out -1s infinite alternate,drift3 120s linear infinite}
+@keyframes tw1{from{opacity:.35}to{opacity:.85}}
+@keyframes tw2{from{opacity:.75}to{opacity:.2}}
+@keyframes tw3{0%{opacity:.15}60%{opacity:.9}100%{opacity:.4}}
+@keyframes drift1{to{transform:translate3d(0,-239px,0)}}
+@keyframes drift2{to{transform:translate3d(0,-409px,0)}}
+@keyframes drift3{to{transform:translate3d(0,-587px,0)}}
+/* the shooting star: a thin gradient line that crosses the top of the sky once every 11 s */
+.sky .shoot{top:12vh;left:-160px;right:auto;width:150px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,244,224,0),rgba(255,244,224,.95));opacity:0;transform:rotate(18deg);animation:shoot 11s ease-in 3s infinite}
+@keyframes shoot{0%,86%{opacity:0;transform:translate3d(0,0,0) rotate(18deg)}88%{opacity:1}96%{opacity:0;transform:translate3d(70vw,22vw,0) rotate(18deg)}100%{opacity:0;transform:translate3d(70vw,22vw,0) rotate(18deg)}}
+/* calmer and dimmer behind long text (privacy, terms, support) */
+.sky.calm .s1{opacity:.45;animation-duration:9s,320s}
+.sky.calm .s2{opacity:.35;animation-duration:12s,260s}
+.sky.calm .s3,.sky.calm .shoot{display:none}
+
+/* ------------------------------------------------------------ header and footer (every Spacey Cat page) */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px;padding-top:12px;padding-bottom:12px}
+.top .brand{display:inline-block;line-height:0;border-radius:10px}
+.top .brand img{width:112px;height:auto}
+.top nav ul{list-style:none;display:flex;flex-wrap:wrap;gap:2px 6px;margin:0;padding:0}
+.top nav a{display:inline-block;padding:8px 10px;border-radius:999px;color:var(--fine);font-weight:600;text-decoration:none}
+.top nav a:hover{color:var(--cream);background:rgba(185,166,255,.12)}
+.top nav a[aria-current="page"]{color:var(--ink);background:var(--gold)}
+.site-foot{padding:28px 0 calc(28px + env(safe-area-inset-bottom));border-top:1px solid var(--line);text-align:center;font-size:.95rem;color:var(--fine)}
+.site-foot ul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin:0 0 12px;padding:0}
+.site-foot li a{display:inline-block;padding:8px 2px;font-weight:600}
+.site-foot p{margin:4px 0}
+
+/* ------------------------------------------------------------ the game page */
+.hero{text-align:center;padding:clamp(8px,3vh,36px) 0 clamp(24px,5vh,48px)}
+.hero h1{position:relative;display:inline-block;margin:0;line-height:0;width:min(92%,560px)}
+.logo{width:100%;height:auto;filter:drop-shadow(0 10px 28px rgba(124,92,240,.45))}
+/* a star burst glint on the logo's own flare (right of CAT): two crossed gradient rays and a soft core */
+.hero h1::after{content:"";position:absolute;left:86.5%;top:44%;width:16%;aspect-ratio:1;translate:-50% -50%;pointer-events:none;
+background:radial-gradient(circle,rgba(255,250,235,.95) 0 6%,rgba(255,211,107,.35) 14%,transparent 40%),linear-gradient(90deg,transparent 0 46%,rgba(255,244,224,.9) 50%,transparent 54% 100%),linear-gradient(0deg,transparent 0 46%,rgba(255,244,224,.9) 50%,transparent 54% 100%);
+mask:radial-gradient(circle,#000 30%,transparent 70%);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);opacity:0;transform:scale(.4) rotate(0deg);animation:glint 6s ease-in-out 1.2s infinite}
+@keyframes glint{0%,70%,100%{opacity:0;transform:scale(.4) rotate(0deg)}78%{opacity:1;transform:scale(1) rotate(20deg)}88%{opacity:0;transform:scale(.6) rotate(45deg)}}
+.hook{margin:6px 0 0;font-size:clamp(1.6rem,6.4vw,2.6rem);font-weight:700;letter-spacing:.02em;line-height:1.1}
+.hook span{color:var(--gold)}
+.lead{margin:12px auto 0;max-width:34rem;font-size:clamp(1rem,3.6vw,1.2rem);color:var(--fine)}
+.badges{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:22px 0 0;padding:0}
+.badge{display:flex;flex-direction:column;align-items:flex-start;gap:2px;flex:1 1 9rem;max-width:13rem;padding:10px 16px 11px;border-radius:18px;background:rgba(26,16,48,.78);border:2px solid rgba(255,211,107,.55);box-shadow:0 6px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,244,224,.12);text-align:left}
+.badge b{font-size:clamp(.98rem,3.6vw,1.1rem);font-weight:700;color:var(--cream);line-height:1.2}
+.badge small{font-size:.78rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.section-h{margin:0 0 6px;font-size:clamp(1.4rem,5vw,2rem);font-weight:700;line-height:1.15;text-align:center}
+.sub{margin:0 0 22px;text-align:center;color:var(--fine)}
+.howto{padding:clamp(16px,3vh,32px) 0}
+.steps{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,24px);max-width:1040px}
+.step{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:16px;border-radius:24px;background:rgba(26,16,48,.72);border:1px solid var(--line)}
+.step img{display:block;width:min(100%,200px);aspect-ratio:1;border-radius:22px;box-shadow:0 0 0 3px rgba(255,211,107,.55),0 10px 26px rgba(0,0,0,.45);background:var(--deep)}
+.step h3{margin:0 0 4px;font-size:1.15rem;font-weight:700;line-height:1.2;color:var(--cream)}
+.n{display:inline-grid;place-items:center;width:1.6em;height:1.6em;margin-right:6px;border-radius:50%;background:var(--gold);color:var(--ink);font-size:.85em;vertical-align:.1em}
+.step p{margin:0;color:var(--fine)}
+@media (max-width:959px) and (min-width:720px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:719px){.steps{grid-template-columns:1fr}.step{flex-direction:row;text-align:left;padding:12px 14px}.step img{width:96px;flex:0 0 96px}}
+.shots{padding:clamp(20px,4vh,40px) 0}
+.reel{list-style:none;margin:0 auto;padding:6px 0 10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,4vw,48px);max-width:600px}
+.reel li{margin:0}
+figure{margin:0;text-align:center}
+.phone{display:block;padding:clamp(4px,1.4vw,7px);border-radius:clamp(18px,5vw,30px);background:var(--frame);box-shadow:0 0 0 2px rgba(185,166,255,.45),0 18px 40px rgba(0,0,0,.5)}
+.phone img{display:block;width:100%;aspect-ratio:9/16;border-radius:clamp(14px,4vw,23px);background:var(--deep)}
+figcaption{margin-top:12px;font-weight:700;font-size:clamp(.85rem,3.2vw,1rem);line-height:1.25;letter-spacing:.03em}
+figcaption span{display:block;color:var(--gold)}
+
+/* ------------------------------------------------------------ long text (privacy, terms, support)
+   A solid panel under the text so contrast never depends on the sky; about 70 characters a line. */
+.legal-wrap{max-width:48rem;margin:8px auto 40px;padding:clamp(20px,5vw,44px);border-radius:28px;background:rgba(14,10,38,.92);border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.legal-wrap>*{max-width:68ch}
+.legal-wrap h1{margin:0 0 8px;font-size:clamp(1.9rem,6vw,2.7rem);font-weight:700;line-height:1.12;color:var(--cream)}
+.legal-wrap h2{margin:40px 0 12px;padding-top:18px;border-top:1px solid var(--line);font-size:1.45rem;font-weight:700;line-height:1.25;color:var(--gold)}
+.legal-wrap h3{margin:26px 0 8px;font-size:1.12rem;font-weight:600;color:var(--cream)}
+.legal-wrap p,.legal-wrap li,.legal-wrap td{font-size:1.04rem;line-height:1.7;color:#ece7ff}
+.legal-wrap li{margin-bottom:8px}
+.legal-wrap ul,.legal-wrap ol{padding-left:1.4em}
+.legal-wrap strong{color:var(--cream)}
+.legal-wrap a{color:var(--gold)}
+.legal-wrap code{font-size:.92em;padding:1px 6px;border-radius:6px;background:rgba(185,166,255,.14);color:var(--cream)}
+.legal-lede{font-size:1.15rem!important;color:var(--cream)!important}
+.legal-updated{font-size:.92rem!important;color:var(--fine)!important;margin-top:4px}
+.legal-note{margin:24px 0;padding:16px 20px;border:1px solid rgba(255,211,107,.35);border-left:4px solid var(--gold);border-radius:16px;background:rgba(255,211,107,.07)}
+.legal-note p{margin:0}
+.legal-note p+p{margin-top:10px}
+.legal-table{display:block;width:100%;overflow-x:auto;border-collapse:collapse;margin:18px 0;font-size:.98rem}
+.legal-table th,.legal-table td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}
+.legal-table th{font-weight:600;color:var(--cream);white-space:nowrap}
+.legal-toc{margin:26px 0 0;padding:16px 20px;border-radius:18px;background:rgba(185,166,255,.08)}
+.legal-wrap .toc-title{margin:0 0 8px;padding:0;border:0;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fine)}
+.legal-toc ol{list-style:none;margin:0;padding:0;columns:2 240px;column-gap:28px}
+.legal-toc li{margin:0 0 4px;font-size:.98rem;line-height:1.5;break-inside:avoid}
+.legal-faq{border-bottom:1px solid var(--line);padding:12px 0}
+.legal-faq summary{cursor:pointer;font-weight:600;font-size:1.05rem;line-height:1.6;color:var(--cream)}
+.legal-faq summary:hover{color:var(--gold)}
+.legal-faq p{margin:8px 0 0}
+.legal-footer{max-width:48rem;margin:0 auto;padding:24px 16px calc(40px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font-size:.95rem;color:var(--fine);text-align:center}
+.legal-footer a{color:var(--gold)}
+.legal-footer a[aria-current="page"]{color:var(--cream);text-decoration:none}
+
+@media (prefers-reduced-motion:reduce){
+.sky i,.hero h1::after{animation:none!important}
+.sky .shoot,.hero h1::after{display:none}
+}
+@media print{
+.sky,.top nav,.skip,.hero h1::after{display:none!important}
+html,body{background:#fff!important;color:#000}
+.legal-wrap{max-width:none;margin:0;padding:0;border:0;box-shadow:none;background:none}
+.legal-wrap>*{max-width:none}
+.legal-wrap h1,.legal-wrap h2,.legal-wrap h3,.legal-wrap p,.legal-wrap li,.legal-wrap td,.legal-wrap th,.legal-wrap strong,.legal-lede,.legal-updated,.legal-faq summary{color:#000!important}
+.legal-wrap a,.legal-footer a{color:#000;text-decoration:underline}
+.legal-table{display:table;overflow:visible}
+.legal-note,.legal-toc{background:none;border-color:#999}
+.legal-footer{color:#333}
+details.legal-faq>*{display:block}
+}
+
+/* ------------------------------------------------------------ merch band (game page) */
+.merch{padding:8px 0 clamp(28px,5vh,48px)}
+.merch-band{max-width:640px;margin:0 auto;padding:clamp(20px,4vw,30px);text-align:center;border-radius:28px;background:radial-gradient(120% 140% at 50% 0%,rgba(255,122,168,.16),transparent 60%),rgba(26,16,48,.78);border:2px dashed rgba(255,211,107,.5)}
+.merch-band .sub{margin-bottom:12px}
+.merch-link{margin:0}
+.merch-link a{display:inline-block;padding:10px 20px;border-radius:999px;background:var(--gold);color:var(--ink);font-weight:700;text-decoration:none}
+.merch-link a:hover{background:var(--cream);color:var(--ink)}
