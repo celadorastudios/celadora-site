@@ -28,7 +28,7 @@ a:hover{color:var(--cream)}
 .sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict;
 background:radial-gradient(60vmax 45vmax at 10% 0%,rgba(255,122,168,.15),transparent 70%),radial-gradient(70vmax 55vmax at 100% 35%,rgba(124,92,240,.22),transparent 70%),radial-gradient(55vmax 40vmax at 25% 100%,rgba(150,70,200,.14),transparent 70%)}
 .sky b,.sky u{position:absolute;inset:0;display:block;text-decoration:none}
-.sky b{top:-800px;bottom:-800px;will-change:transform}
+.sky b{top:-80px;bottom:-1600px;will-change:transform} /* layers only move up: scroll parallax up to one tile plus drift up to one tile (800 px at most each), so the slack is below */
 .sky i,.sky span{position:absolute;inset:0;display:block}
 .sky i{background-repeat:repeat}
 .sky .k{opacity:0;will-change:opacity}
@@ -69,6 +69,7 @@ background:radial-gradient(60vmax 45vmax at 10% 0%,rgba(255,122,168,.15),transpa
 .site-foot{padding:28px 0 calc(28px + env(safe-area-inset-bottom));border-top:1px solid var(--line);text-align:center;font-size:.95rem;color:var(--fine)}
 .site-foot ul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin:0 0 12px;padding:0}
 .site-foot li a{display:inline-block;padding:8px 2px;font-weight:600}
+.site-foot li a[aria-current="page"]{color:var(--cream);text-decoration:none}
 .site-foot p{margin:4px 0}
 
 /* ------------------------------------------------------------ the game page */
@@ -136,9 +137,6 @@ figcaption span{display:block;color:var(--gold)}
 .legal-faq summary{cursor:pointer;font-weight:600;font-size:1.05rem;line-height:1.6;color:var(--cream)}
 .legal-faq summary:hover{color:var(--gold)}
 .legal-faq p{margin:8px 0 0}
-.legal-footer{max-width:48rem;margin:0 auto;padding:24px 16px calc(40px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font-size:.95rem;color:var(--fine);text-align:center}
-.legal-footer a{color:var(--gold)}
-.legal-footer a[aria-current="page"]{color:var(--cream);text-decoration:none}
 
 @media (prefers-reduced-motion:reduce){
 .sky i,.sky u,.hero h1::after{animation:none!important}
@@ -152,11 +150,15 @@ html,body{background:#fff!important;color:#000}
 .legal-wrap{max-width:none;margin:0;padding:0;border:0;box-shadow:none;background:none}
 .legal-wrap>*{max-width:none}
 .legal-wrap h1,.legal-wrap h2,.legal-wrap h3,.legal-wrap p,.legal-wrap li,.legal-wrap td,.legal-wrap th,.legal-wrap strong,.legal-lede,.legal-updated,.legal-faq summary{color:#000!important}
-.legal-wrap a,.legal-footer a{color:#000;text-decoration:underline}
+.legal-wrap a,.site-foot a{color:#000;text-decoration:underline}
 .legal-table{display:table;overflow:visible}
 .legal-note,.legal-toc{background:none;border-color:#999}
-.legal-footer{color:#333}
+.site-foot{color:#333;border-color:#999}
 details.legal-faq>*{display:block}
+details.legal-faq::details-content{content-visibility:visible;display:block}
+.hook,.lead,.sub,.section-h,.step h3,.step p,.badge b,.badge small,figcaption,figcaption span{color:#000!important;text-shadow:none!important}
+.badge,.step,.merch-band,.phone{background:none!important;box-shadow:none!important}
+.merch-link a{background:none;color:#000}
 }
 
 /* ------------------------------------------------------------ merch band (game page) */
