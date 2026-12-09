@@ -103,13 +103,15 @@ mask:radial-gradient(circle,#000 30%,transparent 70%);-webkit-mask:radial-gradie
 .rules,.modes{padding:clamp(16px,3vh,32px) 0}
 .cards,.mode-list{list-style:none;margin:0 auto;padding:0;display:grid;gap:clamp(12px,2vw,20px);max-width:1040px}
 .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
-.mode-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mode-list{grid-template-columns:repeat(2,minmax(0,1fr));max-width:840px}
 .card,.mode{padding:16px 18px;border-radius:24px;background:rgba(26,16,48,.82);border:1px solid var(--line)}
 .mode{border:2px solid rgba(255,211,107,.55)}
 .card h3,.mode h3{margin:0 0 6px;font-size:1.15rem;font-weight:700;line-height:1.2;color:var(--cream)}
 .mode h3{font-size:1.3rem;letter-spacing:.04em}
 .card p,.mode p{margin:0;color:var(--fine)}
 .mode .tag{margin:0 0 8px;font-size:.85rem;font-weight:700;letter-spacing:.1em;color:var(--gold)}
+.mode.soon{border-style:dashed}
+.soon-pill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--gold);color:var(--ink);text-transform:uppercase}
 @media (max-width:959px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.mode-list{grid-template-columns:1fr;max-width:640px}}
 @media (max-width:519px){.cards{grid-template-columns:1fr}}
 .shots{padding:clamp(20px,4vh,40px) 0}
