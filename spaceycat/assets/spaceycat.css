@@ -99,6 +99,21 @@ mask:radial-gradient(circle,#000 30%,transparent 70%);-webkit-mask:radial-gradie
 .step p{margin:0;color:var(--fine)}
 @media (max-width:959px) and (min-width:720px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:719px){.steps{grid-template-columns:1fr}.step{flex-direction:row;text-align:left;padding:12px 14px}.step img{width:96px;flex:0 0 96px}}
+/* the rest of the manual and the game modes: text cards on the same panel as the steps */
+.rules,.modes{padding:clamp(16px,3vh,32px) 0}
+.cards,.mode-list{list-style:none;margin:0 auto;padding:0;display:grid;gap:clamp(12px,2vw,20px);max-width:1040px}
+.cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mode-list{grid-template-columns:repeat(2,minmax(0,1fr));max-width:840px}
+.card,.mode{padding:16px 18px;border-radius:24px;background:rgba(26,16,48,.82);border:1px solid var(--line)}
+.mode{border:2px solid rgba(255,211,107,.55)}
+.card h3,.mode h3{margin:0 0 6px;font-size:1.15rem;font-weight:700;line-height:1.2;color:var(--cream)}
+.mode h3{font-size:1.3rem;letter-spacing:.04em}
+.card p,.mode p{margin:0;color:var(--fine)}
+.mode .tag{margin:0 0 8px;font-size:.85rem;font-weight:700;letter-spacing:.1em;color:var(--gold)}
+.mode.soon{border-style:dashed}
+.soon-pill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--gold);color:var(--ink);text-transform:uppercase}
+@media (max-width:959px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.mode-list{grid-template-columns:1fr;max-width:640px}}
+@media (max-width:519px){.cards{grid-template-columns:1fr}}
 .shots{padding:clamp(20px,4vh,40px) 0}
 .reel{list-style:none;margin:0 auto;padding:6px 0 10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,4vw,48px);max-width:600px}
 .reel li{margin:0}
@@ -156,8 +171,8 @@ html,body{background:#fff!important;color:#000}
 .site-foot{color:#333;border-color:#999}
 details.legal-faq>*{display:block}
 details.legal-faq::details-content{content-visibility:visible;display:block}
-.hook,.lead,.sub,.section-h,.step h3,.step p,.badge b,.badge small,figcaption,figcaption span{color:#000!important;text-shadow:none!important}
-.badge,.step,.merch-band,.phone{background:none!important;box-shadow:none!important}
+.hook,.lead,.sub,.section-h,.step h3,.step p,.card h3,.card p,.mode h3,.mode p,.badge b,.badge small,figcaption,figcaption span{color:#000!important;text-shadow:none!important}
+.badge,.step,.card,.mode,.merch-band,.phone{background:none!important;box-shadow:none!important}
 .merch-link a{background:none;color:#000}
 }
 
