@@ -93,9 +93,10 @@ export function checkPage(html, sizeOf, css = '', readAsset = null) {
   if (!text.includes(COPYRIGHT_LINE)) fail.push(`missing the copyright line "${COPYRIGHT_LINE}"`);
   if (!text.includes(TRADEMARK_LINE)) fail.push('missing the Spacey Cat trademark line');
   for (const f of ['privacy.html', 'terms.html', 'support.html']) if (!html.includes(`href="${f}"`)) fail.push(`footer does not link ${f}`);
-  if (!/iPhone and iPad[\s\S]{0,80}coming soon/i.test(text)) fail.push('no "iPhone and iPad: coming soon" badge');
+  if (!/<li class="badge"><a href="https:\/\/apps\.apple\.com\/app\/id6840341924" rel="noopener"><b>iPhone and iPad<\/b>/.test(html)) fail.push('no live App Store badge for iPhone and iPad');
   if (!/Android[\s\S]{0,80}coming soon/i.test(text)) fail.push('no "Android: coming soon" badge');
-  if (/download on the app store|get it on google play|apps\.apple\.com|play\.google\.com/i.test(html)) fail.push('store badge or store link before launch');
+  if (/get it on google play|play\.google\.com/i.test(html)) fail.push('Google Play link before Android launch');
+  if ((html.match(/apps\.apple\.com[^"]*/g) || []).some((u) => u !== 'apps.apple.com/app/id6840341924')) fail.push('an App Store link other than the Spacey Cat listing');
   // the one script the game page may load: the sky's scroll motion (local, deferred, no inline code)
   const scripts = html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) || [];
   if (scripts.length !== 1 || !/^<script src="assets\/sky\.js(\?v=[0-9a-f]+)?" defer><\/script>$/.test(scripts[0])) fail.push('the game page may load only assets/sky.js (deferred, no inline script)');
