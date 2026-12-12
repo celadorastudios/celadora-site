@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "config_version": 1,
+  "max_age_hours": 24,
+  "ads_enabled": true,
+  "defaults": {
+    "provider": "admob",
+    "interstitial": {
+      "enabled": true,
+      "min_gap_s": 180,
+      "deaths_x": 5,
+      "long_run_s": 90,
+      "grace_s": 300,
+      "grace_deaths": 10,
+      "grace_skip_runs": 20,
+      "warm_s": 30,
+      "session_idle_s": 300
+    },
+    "banner": {
+      "enabled": true,
+      "screens": ["title", "pause", "over"]
+    }
+  },
+  "channels": {
+    "prod": {
+      "test_mode_ads": false
+    },
+    "test": {},
+    "dev": {
+      "interstitial": { "min_gap_s": 60 }
+    }
+  }
+}
