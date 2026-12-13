@@ -1,10 +1,10 @@
 {
   "schema": 2,
-  "config_version": 2,
+  "config_version": 3,
   "max_age_hours": 24,
   "ads_enabled": true,
   "defaults": {
-    "provider": "admob",
+    "provider": "unity",
     "interstitial": {
       "enabled": true,
       "min_gap_s": 180,
@@ -27,7 +27,7 @@
   },
   "channels": {
     "prod": {
-      "provider": "admob",
+      "provider": "unity",
       "test_mode_ads": false
     },
     "test": {
