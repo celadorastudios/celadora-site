@@ -34,6 +34,7 @@ const ALLOWED = [
   'phc_rG8EyAG2i9JPyBVi7fUqxYpy5ZqqoqjKJXXqL3TZozgt',    // PostHog project key: a write-only client key, public by design
   'cf54d1f7a85e4f868e264c4f6b7748fd',                    // Cloudflare Web Analytics beacon token: public by design
   'noreply@anthropic.com',                               // commit trailer
+  '61 Spring Brook Dr, Hampstead, NH 03841',                // the studio's published postal address (COPPA notice, terms, support)
 ];
 
 const RULES = [
