@@ -7,7 +7,7 @@
     "provider": "unity",
     "interstitial": {
       "enabled": true,
-      "min_gap_s": 300,
+      "min_gap_s": 240,
       "deaths_x": 5,
       "long_run_s": 90,
       "grace_s": 300,
