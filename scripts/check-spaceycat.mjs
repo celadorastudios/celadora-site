@@ -94,8 +94,9 @@ export function checkPage(html, sizeOf, css = '', readAsset = null) {
   if (!text.includes(TRADEMARK_LINE)) fail.push('missing the Spacey Cat trademark line');
   for (const f of ['privacy.html', 'terms.html', 'support.html']) if (!html.includes(`href="${f}"`)) fail.push(`footer does not link ${f}`);
   if (!/<li class="badge"><a href="https:\/\/apps\.apple\.com\/app\/id6840341924" rel="noopener"><b>iPhone and iPad<\/b>/.test(html)) fail.push('no live App Store badge for iPhone and iPad');
-  if (!/Android[\s\S]{0,80}coming soon/i.test(text)) fail.push('no "Android: coming soon" badge');
-  if (/get it on google play|play\.google\.com/i.test(html)) fail.push('Google Play link before Android launch');
+  if (!/<li class="badge"><a href="https:\/\/play\.google\.com\/store\/apps\/details\?id=net\.celadora\.spaceycat" rel="noopener"><b>Android<\/b>/.test(html)) fail.push('no live Google Play badge for Android');
+  if (/Android[\s\S]{0,80}coming soon/i.test(text)) fail.push('Android still says coming soon');
+  if ((html.match(/play\.google\.com[^"]*/g) || []).some((u) => u !== 'play.google.com/store/apps/details?id=net.celadora.spaceycat')) fail.push('a Google Play link other than the Spacey Cat listing');
   if ((html.match(/apps\.apple\.com[^"]*/g) || []).some((u) => u !== 'apps.apple.com/app/id6840341924')) fail.push('an App Store link other than the Spacey Cat listing');
   // the one script the game page may load: the sky's scroll motion (local, deferred, no inline code)
   const scripts = html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) || [];
