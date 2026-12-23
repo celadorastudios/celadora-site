@@ -73,7 +73,10 @@ const folderJobs = FOLDERS.filter((d) => fs.existsSync(path.join(ROOT, d, 'asset
   const fh = new Map(files.map((f) => [f, hashOf(`${dir}/${f}`)]));
   const re = new RegExp(`((?:href|src)=")()(${files.map((a) => a.replace(/\./g, '\\.')).join('|')})(?:\\?v=[^"]*)?(")`, 'g');
   const folderPages = fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith('.html')).map((f) => `${dir}/${f}`);
-  return { pages: folderPages, re, hashes: fh, count: files.length };
+  /* Share cards (og:image, twitter:image) are absolute URLs. Facebook caches
+     each size of a card by its URL, so a replaced card needs a new one. */
+  const share = new RegExp(`(<meta (?:property="og:image"|name="twitter:image") content=")(https://celadora\\.net/${dir}/)(${files.map((a) => a.replace(/\./g, '\\.')).join('|')})(?:\\?v=[^"]*)?(")`, 'g');
+  return { pages: folderPages, re, share, hashes: fh, count: files.length };
 }).filter((j) => j.count > 0);
 
 /* Folder pages that reach up for a shared root file (../contact.js). */
@@ -101,6 +104,7 @@ for (const job of folderJobs) {
     const before = fs.readFileSync(file, 'utf8');
     const after = before
       .replace(job.re, (_m, attr, slash, name, close) => `${attr}${slash}${name}?v=${job.hashes.get(name)}${close}`)
+      .replace(job.share, (_m, attr, base, name, close) => `${attr}${base}${name}?v=${job.hashes.get(name)}${close}`)
       .replace(UP, (_m, attr, slash, name, close) => `${attr}${slash}${name}?v=${hashes.get(name)}${close}`);
     if (after === before) continue;
     if (CHECK) problems.push(page);

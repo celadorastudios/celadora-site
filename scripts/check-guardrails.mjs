@@ -207,7 +207,7 @@ for (const page of PAGES) {
    * site, and it fails silently: the page looks fine, the preview is blank,
    * and nobody tells you. So the image has to exist on disk, not merely be
    * named, and it needs alt text because previews are read aloud too. */
-  const og = src.match(/<meta property="og:image" content="https:\/\/celadora\.net(\/[^"]+)"/);
+  const og = src.match(/<meta property="og:image" content="https:\/\/celadora\.net(\/[^"?]+)(?:\?v=[0-9a-f]+)?"/);
   if (!og) fail('og-image', `${page} has no absolute og:image on celadora.net`);
   else if (!exists(og[1].replace(/^\//, ''))) {
     fail('og-image', `${page} points og:image at ${og[1]}, which is not in the repo`);
