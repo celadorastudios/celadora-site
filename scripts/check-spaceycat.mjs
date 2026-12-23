@@ -146,7 +146,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const css = fs.existsSync(cssFile) ? fs.readFileSync(cssFile, 'utf8') : '';
   const { fail, total } = checkPage(html, sizeOf, css, (rel) => fs.readFileSync(path.join(DIR, rel)));
   // the other Spacey Cat pages: raster only, no trackers, the shared stylesheet
-  for (const page of ['privacy.html', 'terms.html', 'support.html', 'licensing.html']) {
+  for (const page of ['privacy.html', 'terms.html', 'support.html', 'licensing.html', 'play.html']) {
     const f = path.join(DIR, page);
     if (!fs.existsSync(f)) { fail.push(`${page} is missing`); continue; }
     const src = fs.readFileSync(f, 'utf8');
@@ -165,7 +165,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     for (const page of pages) if (block(fs.readFileSync(path.join(DIR, page), 'utf8'), re) !== ref) fail.push(`${page}: the ${name} differs from index.html`);
   }
   // no em dash anywhere (pages, stylesheet, scripts), and every in-page #anchor resolves
-  for (const f of [...pages, 'assets/spaceycat.css', 'assets/sky.js', 'assets/contact.js']) {
+  for (const f of [...pages, 'assets/spaceycat.css', 'assets/sky.js', 'assets/contact.js', 'assets/play.js']) {
     const file = path.join(DIR, f);
     if (!fs.existsSync(file)) { fail.push(`${f} is missing`); continue; }
     const src = fs.readFileSync(file, 'utf8');
@@ -183,7 +183,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (fs.existsSync(lic) && !/<span data-contact-email="business">business at celadora\.net<\/span>/.test(fs.readFileSync(lic, 'utf8'))) fail.push('licensing.html: the inquiry address is not business at celadora.net');
   for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.html'))) if (/(licensing|marketing)(@| at )celadora/i.test(fs.readFileSync(path.join(DIR, f), 'utf8'))) fail.push(`${f}: an address that does not exist (licensing or marketing)`);
   // the page scripts make no network calls and keep no data
-  for (const f of ['sky.js', 'contact.js']) {
+  for (const f of ['sky.js', 'contact.js', 'play.js']) {
     const file = path.join(DIR, 'assets', f);
     if (!fs.existsSync(file)) { fail.push(`assets/${f} is missing`); continue; }
     const js = fs.readFileSync(file, 'utf8');
