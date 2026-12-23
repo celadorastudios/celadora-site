@@ -23,6 +23,7 @@
     "http://localhost:8791/spaceycat/privacy.html",
     "http://localhost:8791/spaceycat/terms.html",
     "http://localhost:8791/spaceycat/support.html",
-    "http://localhost:8791/spaceycat/licensing.html"
+    "http://localhost:8791/spaceycat/licensing.html",
+    "http://localhost:8791/spaceycat/play.html"
   ]
 }

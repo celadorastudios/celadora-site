@@ -81,6 +81,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run check:privacy
       - run: npm run check:spaceycat-sky
+      - run: npm run check:spaceycat-play
 
   gallery:
     name: Gallery behaviour
