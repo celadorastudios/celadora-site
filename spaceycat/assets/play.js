@@ -2,10 +2,10 @@
  * Android device to Google Play. Computers, and phones with scripts off, keep
  * the two store buttons. The store addresses live in play.html.
  *
- * ?from=name says where the link was used (from=instagram-ad). The name is
- * passed on as a campaign tag, so each store's own report can count it:
- * Google Play always, the App Store once APPLE_PROVIDER is filled in. Nothing
- * is stored or sent anywhere else.
+ * ?from=name says where the link was used (from=instagram-ad, 30 characters at
+ * most). The name is passed on as a campaign tag, so each store's own report
+ * can count it: Google Play always, the App Store once APPLE_PROVIDER is filled
+ * in. Nothing is stored or sent anywhere else.
  */
 (function () {
   'use strict';
@@ -20,7 +20,8 @@
   var escapeLine = document.getElementById('play-escape');
   var ua = navigator.userAgent;
 
-  var from = (/[?&]from=([A-Za-z0-9_-]{1,30})(?:&|#|$)/.exec(location.search) || [])[1] || 'play-link';
+  // Apple allows 30 characters; anything but letters, digits, _ and - becomes a dash
+  var from = (new URLSearchParams(location.search).get('from') || 'play-link').replace(/[^A-Za-z0-9_-]+/g, '-').slice(0, 30);
   if (APPLE_PROVIDER) ios.href += '?pt=' + APPLE_PROVIDER + '&ct=' + from + '&mt=8';
   android.href += '&referrer=' + encodeURIComponent('utm_source=' + from + '&utm_medium=link&utm_campaign=spaceycat-play');
 
